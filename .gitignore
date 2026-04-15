@@ -1,0 +1,11 @@
+node_modules
+.DS_Store
+.env
+.env.local
+coverage
+dist
+build
+.svelte-kit
+cdk.out
+cdk-outputs.json
+

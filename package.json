@@ -1,0 +1,27 @@
+{
+  "name": "fiery-trinity",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Monorepo scaffold for an MCP server, Lambda API, AWS platform code, and a SvelteKit SPA.",
+  "packageManager": "pnpm@10.11.0",
+  "workspaces": [
+    "apps/*",
+    "platform/*"
+  ],
+  "scripts": {
+    "dev:mcp": "pnpm --filter @fiery-trinity/mcp-server dev",
+    "dev:api": "pnpm --filter @fiery-trinity/api-server dev",
+    "dev:web": "pnpm --filter @fiery-trinity/web dev",
+    "build": "pnpm -r run build",
+    "check": "pnpm -r run check",
+    "infra:synth": "pnpm --filter @fiery-trinity/aws synth",
+    "infra:deploy": "pnpm --filter @fiery-trinity/aws deploy"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.18",
+    "typescript": "^5.8.3"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

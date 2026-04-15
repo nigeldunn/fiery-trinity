@@ -1,0 +1,11 @@
+{
+  "name": "@fiery-trinity/mcp-server",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "build": "node --eval \"console.log('MCP server runs directly from source files.')\"",
+    "check": "node --test src/protocol.test.js"
+  }
+}

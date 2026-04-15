@@ -1,0 +1,21 @@
+{
+  "name": "@fiery-trinity/aws",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "synth": "cdk synth",
+    "deploy": "cdk deploy --outputs-file cdk-outputs.json",
+    "build": "cdk synth",
+    "check": "node --eval \"console.log('Run cdk synth after installing dependencies and configuring AWS credentials.')\""
+  },
+  "dependencies": {
+    "aws-cdk-lib": "^2.195.0",
+    "constructs": "^10.4.2"
+  },
+  "devDependencies": {
+    "aws-cdk": "^2.1012.0",
+    "esbuild": "^0.25.3",
+    "typescript": "^5.8.3"
+  }
+}

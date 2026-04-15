@@ -1,0 +1,11 @@
+{
+  "name": "@fiery-trinity/api-server",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/dev-server.js",
+    "build": "node --eval \"console.log('API server uses source files directly for Lambda bundling.')\"",
+    "check": "node --test src/greeting.test.js"
+  }
+}
