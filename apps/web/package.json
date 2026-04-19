@@ -5,12 +5,15 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev",
-    "build": "svelte-kit sync && svelte-kit build",
-    "preview": "vite preview",
-    "check": "node --test src/lib/greeting.test.js && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
+    "build": "svelte-kit sync && vite build",
+    "preview": "node build",
+    "check": "node --test src/lib/greeting.test.js src/lib/server/auth.test.js && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
+  },
+  "dependencies": {
+    "@fiery-trinity/auth": "workspace:*"
   },
   "devDependencies": {
-    "@sveltejs/adapter-static": "^3.0.8",
+    "@sveltejs/adapter-node": "^5.5.4",
     "@sveltejs/kit": "^2.20.7",
     "@sveltejs/vite-plugin-svelte": "^5.1.0",
     "svelte": "^5.28.1",

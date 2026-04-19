@@ -4,10 +4,10 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "synth": "cdk synth",
-    "deploy": "cdk deploy --outputs-file cdk-outputs.json",
-    "build": "cdk synth",
-    "check": "node --eval \"console.log('Run cdk synth after installing dependencies and configuring AWS credentials.')\""
+    "synth": "corepack pnpm --filter @fiery-trinity/web build && corepack pnpm --filter @fiery-trinity/api-server build && cdk synth",
+    "deploy": "corepack pnpm --filter @fiery-trinity/web build && corepack pnpm --filter @fiery-trinity/api-server build && cdk deploy --outputs-file cdk-outputs.json",
+    "build": "corepack pnpm --filter @fiery-trinity/web build && corepack pnpm --filter @fiery-trinity/api-server build && cdk synth",
+    "check": "corepack pnpm run synth"
   },
   "dependencies": {
     "aws-cdk-lib": "^2.195.0",

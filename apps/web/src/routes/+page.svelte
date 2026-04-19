@@ -1,54 +1,109 @@
 <script lang="ts">
-  import { PUBLIC_API_BASE_URL } from "$env/static/public";
-  import { onMount } from "svelte";
-  import { loadGreeting, resolveApiBaseUrl } from "$lib/greeting.js";
-
-  let greeting = "Loading greeting...";
-  let errorMessage = "";
-  let isLoading = true;
-
-  onMount(async () => {
-    try {
-      greeting = await loadGreeting(fetch, PUBLIC_API_BASE_URL);
-    } catch (error) {
-      errorMessage = error instanceof Error ? error.message : "Unknown error";
-    } finally {
-      isLoading = false;
-    }
-  });
-
-  const apiBaseUrl = resolveApiBaseUrl(PUBLIC_API_BASE_URL);
+  export let data;
+  export let form;
 </script>
 
 <svelte:head>
   <title>Fiery Trinity</title>
   <meta
     name="description"
-    content="Hello-world SvelteKit SPA wired to a Lambda-backed greeting API."
+    content="Server-backed Fiery Trinity app with custom auth, internal users, and API key management."
   />
 </svelte:head>
 
 <section class="shell">
   <div class="panel">
-    <p class="eyebrow">Fiery Trinity</p>
-    <h1>Static SvelteKit SPA</h1>
-    <p class="lede">
-      This page is intended for S3 and CloudFront hosting and fetches its greeting from the API
-      server at runtime.
-    </p>
-
-    <div class="status">
-      <span>API base URL</span>
-      <code>{apiBaseUrl}</code>
+    <div class="hero">
+      <div>
+        <p class="eyebrow">Fiery Trinity</p>
+        <h1>Product-authenticated control plane</h1>
+      </div>
+      <form method="POST" action="/logout">
+        <button class="logout" type="submit">Sign out</button>
+      </form>
     </div>
 
-    {#if isLoading}
-      <p class="message">Loading greeting...</p>
-    {:else if errorMessage}
-      <p class="message error">Unable to load greeting: {errorMessage}</p>
-    {:else}
-      <p class="message">{greeting}</p>
-    {/if}
+    <p class="lede">
+      Signed in as <strong>{data.user.displayName}</strong>. Browser auth terminates at the web
+      app, which calls the API server through a first-party trust path.
+    </p>
+
+    <div class="status-grid">
+      <div class="status">
+        <span>Internal user</span>
+        <code>{data.user.id}</code>
+      </div>
+      <div class="status">
+        <span>Email</span>
+        <code>{data.user.email}</code>
+      </div>
+      <div class="status">
+        <span>Greeting</span>
+        <strong>{data.greeting}</strong>
+      </div>
+    </div>
+
+    <section class="keys">
+      <div class="keys-header">
+        <div>
+          <p class="eyebrow">Programmatic Access</p>
+          <h2>API keys</h2>
+        </div>
+      </div>
+
+      {#if form?.apiKeyError}
+        <p class="message error">{form.apiKeyError}</p>
+      {/if}
+
+      {#if form?.apiKeyMessage}
+        <p class="message success">{form.apiKeyMessage}</p>
+      {/if}
+
+      {#if form?.apiKeyCreated}
+        <div class="secret">
+          <span>Copy this key now. It is only shown once.</span>
+          <code>{form.apiKeyCreated}</code>
+        </div>
+      {/if}
+
+      <form class="create-key" method="POST">
+        <input name="intent" type="hidden" value="createApiKey" />
+        <label>
+          <span>Key name</span>
+          <input name="name" placeholder="Nigel's MCP install" />
+        </label>
+        <button type="submit">Create API key</button>
+      </form>
+
+      <div class="key-list">
+        {#if data.apiKeys.length === 0}
+          <p class="muted">No API keys created yet.</p>
+        {:else}
+          {#each data.apiKeys as apiKey}
+            <form class="key-card" method="POST">
+              <input name="intent" type="hidden" value="revokeApiKey" />
+              <input type="hidden" name="apiKeyId" value={apiKey.id} />
+              <div>
+                <strong>{apiKey.name}</strong>
+                <p><code>{apiKey.keyPrefix}</code></p>
+                <p class="muted">Scopes: {apiKey.scopes.join(", ") || "none"}</p>
+              </div>
+              <div class="key-meta">
+                <span>Created {new Date(apiKey.createdAt).toLocaleString()}</span>
+                {#if apiKey.lastUsedAt}
+                  <span>Last used {new Date(apiKey.lastUsedAt).toLocaleString()}</span>
+                {/if}
+                {#if apiKey.revokedAt}
+                  <span class="revoked">Revoked</span>
+                {:else}
+                  <button type="submit">Revoke</button>
+                {/if}
+              </div>
+            </form>
+          {/each}
+        {/if}
+      </div>
+    </section>
   </div>
 </section>
 
@@ -71,13 +126,27 @@
   }
 
   .panel {
-    width: min(42rem, 100%);
+    width: min(64rem, 100%);
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 1.5rem;
     padding: 2rem;
     background: rgba(10, 13, 20, 0.62);
     backdrop-filter: blur(14px);
     box-shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+  }
+
+  .hero,
+  .keys-header,
+  .key-card,
+  .key-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .hero,
+  .keys-header {
+    align-items: center;
   }
 
   .eyebrow {
@@ -88,33 +157,115 @@
     font-size: 0.78rem;
   }
 
-  h1 {
+  h1,
+  h2 {
     margin: 0;
-    font-size: clamp(2.2rem, 8vw, 4.4rem);
     line-height: 0.95;
   }
 
-  .lede {
-    margin: 1.25rem 0 0;
-    max-width: 34rem;
-    color: rgba(244, 239, 232, 0.8);
+  h1 {
+    font-size: clamp(2.5rem, 8vw, 4.8rem);
+  }
+
+  h2 {
+    font-size: 1.6rem;
+  }
+
+  .lede,
+  .message,
+  .muted {
     line-height: 1.6;
   }
 
-  .status {
+  .status-grid,
+  .key-list {
     display: grid;
-    gap: 0.4rem;
+    gap: 1rem;
+  }
+
+  .status-grid {
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
     margin-top: 1.75rem;
-    padding: 1rem 1.1rem;
+  }
+
+  .status,
+  .key-card,
+  .secret,
+  .create-key {
     border-radius: 1rem;
     background: rgba(255, 255, 255, 0.06);
   }
 
-  .status span {
+  .status,
+  .secret,
+  .create-key {
+    padding: 1rem 1.1rem;
+  }
+
+  .status span,
+  .secret span,
+  label span {
+    display: block;
     font-size: 0.8rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: rgba(244, 239, 232, 0.62);
+  }
+
+  .keys {
+    margin-top: 2rem;
+  }
+
+  .secret,
+  .create-key {
+    margin-top: 1rem;
+  }
+
+  .create-key {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  input,
+  button {
+    font: inherit;
+  }
+
+  input {
+    width: 100%;
+    margin-top: 0.4rem;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 0.75rem;
+    padding: 0.75rem 0.85rem;
+    color: inherit;
+    background: rgba(5, 7, 12, 0.45);
+  }
+
+  button {
+    border: 0;
+    border-radius: 999px;
+    padding: 0.8rem 1.1rem;
+    background: #f7be6f;
+    color: #1d1b2c;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .key-card {
+    align-items: flex-start;
+    padding: 1rem 1.1rem;
+  }
+
+  .key-meta {
+    flex-direction: column;
+    align-items: flex-end;
+    font-size: 0.9rem;
+    color: rgba(244, 239, 232, 0.7);
+  }
+
+  .logout {
+    background: rgba(255, 255, 255, 0.12);
+    color: #f4efe8;
   }
 
   code {
@@ -122,13 +273,24 @@
     color: #c6f0ff;
   }
 
-  .message {
-    margin: 1.75rem 0 0;
-    font-size: 1.4rem;
-    font-weight: 600;
+  .success {
+    color: #9be7a7;
   }
 
-  .error {
+  .error,
+  .revoked {
     color: #ff9d7d;
+  }
+
+  @media (max-width: 40rem) {
+    .hero,
+    .keys-header,
+    .key-card {
+      flex-direction: column;
+    }
+
+    .key-meta {
+      align-items: flex-start;
+    }
   }
 </style>

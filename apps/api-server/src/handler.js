@@ -1,4 +1,5 @@
 import { createGreeting, jsonResponse } from "./greeting.js";
+import { createAuthContext } from "./auth-context.js";
 
 function getMethod(event) {
   return event.requestContext?.http?.method ?? event.httpMethod ?? "GET";
@@ -17,9 +18,14 @@ function getName(event) {
 export async function handler(event = {}) {
   const method = getMethod(event);
   const path = getPath(event);
+  const authContext = await createAuthContext(event.headers);
 
   if (method === "GET" && path === "/greeting") {
-    return jsonResponse(createGreeting(getName(event)));
+    if (!authContext) {
+      return jsonResponse({ error: "Unauthorized" }, 401);
+    }
+
+    return jsonResponse(createGreeting(getName(event), authContext));
   }
 
   return jsonResponse({ error: "Not Found" }, 404);

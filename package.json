@@ -9,13 +9,13 @@
     "platform/*"
   ],
   "scripts": {
-    "dev:mcp": "pnpm --filter @fiery-trinity/mcp-server dev",
-    "dev:api": "pnpm --filter @fiery-trinity/api-server dev",
-    "dev:web": "pnpm --filter @fiery-trinity/web dev",
-    "build": "pnpm -r run build",
-    "check": "pnpm -r run check",
-    "infra:synth": "pnpm --filter @fiery-trinity/aws synth",
-    "infra:deploy": "pnpm --filter @fiery-trinity/aws deploy"
+    "dev:mcp": "corepack pnpm --filter @fiery-trinity/mcp-server dev",
+    "dev:api": "corepack pnpm --filter @fiery-trinity/api-server dev",
+    "dev:web": "corepack pnpm --filter @fiery-trinity/web dev",
+    "build": "corepack pnpm -r run build",
+    "check": "corepack pnpm -r run check",
+    "infra:synth": "corepack pnpm --filter @fiery-trinity/aws run synth",
+    "infra:deploy": "corepack pnpm --filter @fiery-trinity/aws run deploy"
   },
   "devDependencies": {
     "@types/node": "^22.15.18",
@@ -23,5 +23,9 @@
   },
   "engines": {
     "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1032.0",
+    "@aws-sdk/lib-dynamodb": "^3.1032.0"
   }
 }
