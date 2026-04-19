@@ -1,4 +1,5 @@
 import { sveltekit } from "@sveltejs/kit/vite";
+import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
 import path from "node:path";
 
@@ -8,5 +9,5 @@ export default defineConfig({
       allow: [path.resolve(__dirname, "../..")]
     }
   },
-  plugins: [sveltekit()]
+  plugins: [tailwindcss(), sveltekit()]
 });

@@ -14,6 +14,9 @@
     "dev:web": "corepack pnpm --filter @fiery-trinity/web dev",
     "build": "corepack pnpm -r run build",
     "check": "corepack pnpm -r run check",
+    "db:up": "docker compose up -d dynamodb",
+    "db:down": "docker compose down",
+    "db:init": "node scripts/init-local-dynamo.mjs",
     "infra:synth": "corepack pnpm --filter @fiery-trinity/aws run synth",
     "infra:deploy": "corepack pnpm --filter @fiery-trinity/aws run deploy"
   },

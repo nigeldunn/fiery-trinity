@@ -33,9 +33,26 @@ function getRequiredEnv(name) {
   return value;
 }
 
+function buildClientConfig() {
+  const endpoint = process.env.DYNAMODB_ENDPOINT?.trim();
+
+  if (!endpoint) {
+    return {};
+  }
+
+  return {
+    endpoint,
+    region: process.env.AWS_REGION?.trim() || "local",
+    credentials: {
+      accessKeyId: process.env.AWS_ACCESS_KEY_ID?.trim() || "local",
+      secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY?.trim() || "local"
+    }
+  };
+}
+
 function getClient() {
   if (!documentClient) {
-    documentClient = DynamoDBDocumentClient.from(new DynamoDBClient({}));
+    documentClient = DynamoDBDocumentClient.from(new DynamoDBClient(buildClientConfig()));
   }
 
   return documentClient;
@@ -62,11 +79,11 @@ async function getUserById(userId) {
   return hydrateUser(result.Item);
 }
 
-export function getDynamoDbStoreInfo() {
-  const names = tableNames();
+export function getAuthStoreInfo() {
   return {
     driver: "dynamodb",
-    tables: names
+    endpoint: process.env.DYNAMODB_ENDPOINT?.trim() || "aws",
+    tables: tableNames()
   };
 }
 

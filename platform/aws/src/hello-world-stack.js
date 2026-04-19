@@ -106,7 +106,6 @@ export class HelloWorldStack extends Stack {
       runtime: Runtime.NODEJS_22_X,
       timeout: Duration.seconds(10),
       environment: {
-        AUTH_STORE_DRIVER: "dynamodb",
         AUTH_USERS_TABLE: usersTable.tableName,
         AUTH_IDENTITIES_TABLE: identitiesTable.tableName,
         AUTH_SESSIONS_TABLE: sessionsTable.tableName,
@@ -156,7 +155,6 @@ export class HelloWorldStack extends Stack {
         PORT: "8080",
         AWS_LWA_PORT: "8080",
         AWS_LWA_READINESS_CHECK_PATH: "/login",
-        AUTH_STORE_DRIVER: "dynamodb",
         AUTH_USERS_TABLE: usersTable.tableName,
         AUTH_IDENTITIES_TABLE: identitiesTable.tableName,
         AUTH_SESSIONS_TABLE: sessionsTable.tableName,
