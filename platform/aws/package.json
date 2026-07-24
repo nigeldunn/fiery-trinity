@@ -10,7 +10,7 @@
     "check": "corepack pnpm run synth"
   },
   "dependencies": {
-    "aws-cdk-lib": "^2.195.0",
+    "aws-cdk-lib": "^2.260.0",
     "constructs": "^10.4.2"
   },
   "devDependencies": {
